@@ -1,0 +1,38 @@
+{
+	"name": "agy-orchestrator",
+	"version": "0.1.0",
+	"description": "Delegate work to Antigravity CLI workers",
+	"private": true,
+	"type": "module",
+	"files": [
+		"dist",
+		"skills",
+		"README.md"
+	],
+	"bin": {
+		"agy-agent": "./dist/agy-agent"
+	},
+	"scripts": {
+		"build": "crust build --entry src/cli.ts --name agy-agent --target linux-x64 --outfile dist/agy-agent",
+		"build:all": "crust build --entry src/cli.ts --name agy-agent --outdir dist/release",
+		"check": "biome check --write .",
+		"check:ci": "biome ci .",
+		"check:types": "tsc --noEmit",
+		"skills:generate": "bun run scripts/generate-skills.ts",
+		"skills:check": "bun run src/cli.ts skill --help",
+		"test": "bun test",
+		"dev": "bun run ./src/cli.ts",
+		"start": "./dist/agy-agent"
+	},
+	"dependencies": {
+		"@crustjs/core": "^0.0.17",
+		"@crustjs/plugins": "^0.1.0",
+		"@crustjs/skills": "^0.1.0"
+	},
+	"devDependencies": {
+		"@biomejs/biome": "^2.4.15",
+		"@crustjs/crust": "^0.0.24",
+		"@types/bun": "^1.3.14",
+		"typescript": "^6.0.3"
+	}
+}
