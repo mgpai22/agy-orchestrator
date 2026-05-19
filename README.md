@@ -46,6 +46,10 @@ Or use the source entrypoint while developing:
 bun run src/cli.ts health
 ```
 
+`health` runs a tiny headless `agy --print` probe. If it reports `agy auth`
+as failed, run `agy` locally and complete the Google login flow before using
+`agy-agent start` or `agy-agent run`.
+
 The CLI also exposes Crust's generated help and version output:
 
 ```bash

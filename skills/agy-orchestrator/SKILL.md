@@ -1,7 +1,7 @@
 ---
 name: agy-orchestrator
 description: Use agy-agent to delegate work to Antigravity CLI workers, inspect job output, and steer interactive tmux-backed sessions.
-compatibility: Requires agy-agent on PATH and Antigravity CLI (agy) installed locally.
+compatibility: Requires agy-agent on PATH and Antigravity CLI (agy) installed locally with Google login completed.
 allowed-tools: Bash(agy-agent *)
 metadata:
   version: 0.1.0

@@ -21,7 +21,7 @@ try {
 				"Use agy-agent to delegate work to Antigravity CLI workers, inspect job output, and steer interactive tmux-backed sessions.",
 			version: pkg.version,
 			compatibility:
-				"Requires agy-agent on PATH and Antigravity CLI (agy) installed locally.",
+				"Requires agy-agent on PATH and Antigravity CLI (agy) installed locally with Google login completed.",
 			allowedTools: "Bash(agy-agent *)",
 			instructions: [
 				"Keep the current agent as the task owner. Treat Antigravity output as input to review, not as final truth.",

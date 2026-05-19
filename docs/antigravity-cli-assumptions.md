@@ -5,6 +5,8 @@ This repo targets the locally installed `agy` CLI observed on this machine.
 Observed command surface:
 
 - `agy --print "<prompt>"` runs a non-interactive prompt and prints the response.
+- `agy --print "<prompt>"` requires cached Google authentication. If credentials
+  are missing, the CLI prints an authentication URL and waits for login.
 - `agy --prompt-interactive "<prompt>"` starts an interactive session seeded with the prompt.
 - `agy --add-dir <path>` grants additional workspace folders.
 - `agy --sandbox` enables terminal sandboxing.
@@ -26,3 +28,9 @@ Safety defaults:
 - Additional folders require explicit `--add-dir`.
 - Non-workspace file access is not configured or enabled by this repo.
 - Unsafe permission bypass flags are not passed.
+
+Readiness checks:
+
+- `agy-agent health` verifies that `agy` can complete a tiny headless
+  `--print` prompt. This catches missing or expired authentication before a
+  delegated job is created.
