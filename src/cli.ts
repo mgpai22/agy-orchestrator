@@ -43,41 +43,37 @@ type RootFlags = {
 	"dry-run": boolean;
 };
 
+const workspaceFlags = {
+	cwd: {
+		type: "string",
+		description: "Working directory for the delegated Antigravity task",
+	},
+	"add-dir": {
+		type: "string",
+		multiple: true,
+		description: "Additional workspace directory to grant to Antigravity",
+	},
+	map: {
+		type: "string",
+		multiple: true,
+		description: "Prompt path mapping in host:agent form",
+	},
+	sandbox: {
+		type: "boolean",
+		description: "Run Antigravity with sandboxing enabled",
+		default: true,
+	},
+	"dry-run": {
+		type: "boolean",
+		description: "Print the command that would run without executing it",
+		default: false,
+	},
+} as const;
+
 const root = new Crust("agy-agent")
 	.meta({
 		description: "Delegate work to Antigravity CLI workers",
 	})
-	.flags({
-		cwd: {
-			type: "string",
-			description: "Working directory for the delegated Antigravity task",
-			inherit: true,
-		},
-		"add-dir": {
-			type: "string",
-			multiple: true,
-			description: "Additional workspace directory to grant to Antigravity",
-			inherit: true,
-		},
-		map: {
-			type: "string",
-			multiple: true,
-			description: "Prompt path mapping in host:agent form",
-			inherit: true,
-		},
-		sandbox: {
-			type: "boolean",
-			description: "Run Antigravity with sandboxing enabled",
-			default: true,
-			inherit: true,
-		},
-		"dry-run": {
-			type: "boolean",
-			description: "Print the command that would run without executing it",
-			default: false,
-			inherit: true,
-		},
-	} as const)
 	.use(versionPlugin(pkg.version))
 	.use(helpPlugin())
 	.use(didYouMeanPlugin())
@@ -99,6 +95,7 @@ export const startCommand = annotate(
 			description: "Start a steerable interactive Antigravity session in tmux",
 			usage: 'agy-agent start "<prompt>" [flags]',
 		})
+		.flags(workspaceFlags)
 		.args([
 			{
 				name: "prompt",
@@ -123,15 +120,8 @@ export const runCommandNode = annotate(
 			description: "Run a one-shot Antigravity task with agy --print",
 			usage: 'agy-agent run "<prompt>" [flags]',
 		})
-		.args([
-			{
-				name: "prompt",
-				type: "string",
-				description: "Prompt to send to Antigravity",
-				required: true,
-			},
-		] as const)
 		.flags({
+			...workspaceFlags,
 			timeout: {
 				type: "string",
 				description: "Maximum runtime for the one-shot Antigravity task",
@@ -143,6 +133,14 @@ export const runCommandNode = annotate(
 				default: false,
 			},
 		} as const)
+		.args([
+			{
+				name: "prompt",
+				type: "string",
+				description: "Prompt to send to Antigravity",
+				required: true,
+			},
+		] as const)
 		.run(async ({ args, flags }) => {
 			process.exitCode = await runPrint({
 				...toCommonOptions(args.prompt, flags),

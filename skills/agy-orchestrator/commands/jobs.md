@@ -12,12 +12,7 @@ agy-agent jobs [options]
 
 | Flag | Type | Required | Description |
 | ---- | ---- | -------- | ----------- |
-| `--add-dir` | string | No | Additional workspace directory to grant to Antigravity. Can be specified multiple times |
-| `--cwd` | string | No | Working directory for the delegated Antigravity task |
-| `--dry-run` | boolean | No | Print the command that would run without executing it. Default: `false` |
 | `--json` | boolean | No | Print jobs as JSON. Default: `false` |
-| `--map` | string | No | Prompt path mapping in host:agent form. Can be specified multiple times |
-| `--sandbox` | boolean | No | Run Antigravity with sandboxing enabled. Default: `true` |
 
 ## Command Documentation Authority
 

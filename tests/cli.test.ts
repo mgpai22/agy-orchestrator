@@ -56,4 +56,17 @@ describe("Crust CLI", () => {
 		expect(result.stdout).not.toContain("--sandbox");
 		expect(result.stdout).toContain("--add-dir");
 	});
+
+	test("does not show workspace flags on commands that do not use them", async () => {
+		for (const command of ["send", "health"]) {
+			const result = await runCommand([...cli, command, "--help"], { cwd });
+
+			expect(result.exitCode).toBe(0);
+			expect(result.stdout).not.toContain("--cwd");
+			expect(result.stdout).not.toContain("--add-dir");
+			expect(result.stdout).not.toContain("--map");
+			expect(result.stdout).not.toContain("--sandbox");
+			expect(result.stdout).not.toContain("--dry-run");
+		}
+	});
 });
