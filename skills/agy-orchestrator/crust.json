@@ -1,0 +1,6 @@
+{
+	"name": "agy-orchestrator",
+	"description": "Use agy-agent to delegate work to Antigravity CLI workers, inspect job output, and steer interactive tmux-backed sessions.",
+	"version": "0.1.0",
+	"kind": "generated"
+}
