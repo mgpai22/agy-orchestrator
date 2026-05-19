@@ -1,0 +1,75 @@
+default_install_hook_types: [pre-commit, commit-msg, pre-push]
+fail_fast: false
+
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: mixed-line-ending
+      - id: check-yaml
+      - id: check-toml
+      - id: check-added-large-files
+        args: ["--maxkb=500"]
+      - id: check-merge-conflict
+      - id: detect-private-key
+      - id: check-case-conflict
+      - id: check-executables-have-shebangs
+      - id: check-shebang-scripts-are-executable
+      - id: fix-byte-order-marker
+
+  - repo: https://github.com/crate-ci/typos
+    rev: v1.45.0
+    hooks:
+      - id: typos
+
+  - repo: https://github.com/shellcheck-py/shellcheck-py
+    rev: v0.11.0.1
+    hooks:
+      - id: shellcheck
+        files: "(^|/)(.*\\.sh|agy-agent)$"
+
+  - repo: https://github.com/executablebooks/mdformat
+    rev: 1.0.0
+    hooks:
+      - id: mdformat
+        additional_dependencies:
+          - mdformat-frontmatter
+        files: "\\.md$"
+
+  - repo: local
+    hooks:
+      - id: conventional-commit-msg
+        name: conventional commit message
+        entry: bash .prek/check-commit-message.sh
+        language: system
+        stages: [commit-msg]
+        always_run: true
+      - id: block-coauthors
+        name: block co-authors
+        entry: bash -lc 'if grep -Eiq "^[[:space:]]*Co-authored-by:" "$1"; then echo "Co-authored-by trailers are not allowed"; exit 1; fi' --
+        language: system
+        stages: [commit-msg]
+        always_run: true
+      - id: biome-check
+        name: biome check
+        entry: bash .prek/biome-check.sh
+        language: system
+        files: "\\.(css|js|mjs|jsx|ts|tsx|json|jsonc)$"
+        pass_filenames: true
+        stages: [pre-commit, pre-push]
+      - id: typecheck
+        name: typecheck
+        entry: bun run check:types
+        language: system
+        pass_filenames: false
+        always_run: true
+        stages: [pre-push]
+      - id: tests
+        name: tests
+        entry: bun test
+        language: system
+        pass_filenames: false
+        always_run: true
+        stages: [pre-push]

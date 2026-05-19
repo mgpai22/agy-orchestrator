@@ -1,0 +1,79 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Build and publish release binaries
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Lint and format check
+        run: bun run check:ci
+
+      - name: Typecheck
+        run: bun run check:types
+
+      - name: Test
+        run: bun test
+
+      - name: Generate skill bundle
+        run: bun run skills:generate
+
+      - name: Build all binaries
+        run: bun run build:all
+
+      - name: Package release assets
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          rm -rf artifacts .release-package
+          mkdir -p artifacts .release-package
+
+          for binary in dist/release/agy-agent-bun-*; do
+            base=$(basename "$binary")
+            target=${base#agy-agent-bun-}
+            package_dir=".release-package/$target"
+            rm -rf "$package_dir"
+            mkdir -p "$package_dir"
+
+            if [[ $binary == *.exe ]]; then
+              target=${target%.exe}
+              package_dir=".release-package/$target"
+              rm -rf "$package_dir"
+              mkdir -p "$package_dir"
+              cp "$binary" "$package_dir/agy-agent.exe"
+              (cd "$package_dir" && zip -9 "../../artifacts/agy-agent-$target.zip" agy-agent.exe)
+            else
+              cp "$binary" "$package_dir/agy-agent"
+              chmod +x "$package_dir/agy-agent"
+              tar -C "$package_dir" -czf "artifacts/agy-agent-$target.tar.gz" agy-agent
+            fi
+          done
+
+          sha256sum artifacts/* > artifacts/SHASUMS256.txt
+          ls -lh artifacts
+
+      - name: Publish GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: artifacts/*
+          generate_release_notes: true

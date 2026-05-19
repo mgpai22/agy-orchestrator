@@ -1,0 +1,17 @@
+[files]
+extend-exclude = [
+  "dist/**",
+  "artifacts/**",
+  ".release-package/**",
+  "node_modules/**",
+  "bun.lock",
+  "*.lock",
+]
+
+[default.extend-words]
+agy = "agy"
+AGY = "AGY"
+tmux = "tmux"
+
+[default.extend-identifiers]
+noInferrableTypes = "noInferrableTypes"

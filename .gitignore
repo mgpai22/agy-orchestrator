@@ -1,0 +1,7 @@
+dist/
+artifacts/
+.release-package/
+bin/
+node_modules/
+.DS_Store
+*.log
